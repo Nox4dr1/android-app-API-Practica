@@ -13,29 +13,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.api_practica.data.GbifRepositoryRemoto
-import com.example.api_practica.data.remote.RetrofitClient
+import androidx.compose.ui.platform.LocalContext
+import com.example.api_practica.data.local.AppDatabase
+import com.example.api_practica.data.GbifRepositoryConCache
 import com.example.api_practica.model.Especie
 import com.example.api_practica.ui.components.EncabezadoPantalla
-import com.example.api_practica.ui.components.MensajeError // <-- IMPORTANTE: Agregado para el error
+import com.example.api_practica.ui.components.MensajeError
 import com.example.api_practica.ui.theme.AcentoGbif
 
 @Composable
 fun EspeciesScreen(
-    onVolver: () -> Unit,
-    viewModel: EspeciesViewModel = viewModel(
+    onVolver: () -> Unit
+) {
+    // 1. Obtenemos el contexto
+    val contexto = LocalContext.current
+
+    // 2. Creamos el ViewModel aquí adentro
+    val viewModel: EspeciesViewModel = viewModel(
         factory = EspeciesViewModelFactory(
-            GbifRepositoryRemoto(RetrofitClient.gbifApi)
+            GbifRepositoryConCache(AppDatabase.obtener(contexto).especieCacheDao())
         )
     )
-) {
+
+    // 3. El resto del código
     val estado by viewModel.estado.collectAsState()
     var textoBusqueda by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background) // <-- Cambiado según corrección 4
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // El encabezado
         EncabezadoPantalla(
@@ -74,11 +81,10 @@ fun EspeciesScreen(
                 }
             }
             estado.error != null -> {
-                // Usamos el componente MensajeError según corrección 2
                 MensajeError(
                     mensaje = estado.error ?: "Error desconocido",
                     onReintentar = { viewModel.buscar(textoBusqueda) },
-                    colorBoton = AcentoGbif // <-- Agregado para solucionar el error de parámetro
+                    colorBoton = AcentoGbif
                 )
             }
             estado.lista.isNotEmpty() -> {
@@ -92,7 +98,6 @@ fun EspeciesScreen(
                     }
                 }
             }
-            // Texto inicial según corrección 5
             else -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
