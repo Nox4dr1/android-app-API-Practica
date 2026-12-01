@@ -7,17 +7,13 @@ import com.example.api_practica.util.Resultado
 import com.example.api_practica.util.llamarApi
 import com.example.api_practica.model.Secuencia
 
-/**
- * Contrato para obtener un gen. El ViewModel depende de esta interfaz, no de Retrofit.
- * SOLID (D): inversión de dependencias.
- * SOLID (L): cualquier implementación (remota o falsa para pruebas) se puede usar igual.
- */
+
 interface GenRepository {
     suspend fun obtenerGen(especie: String, simbolo: String): Resultado<Gen>
     suspend fun obtenerSecuenciaCds(idGen: String): Resultado<Secuencia>
 }
 
-/** Implementación que obtiene el gen desde la API Ensembl. */
+// Implementación que obtiene el gen desde la API Ensembl.
 class GenRepositoryRemoto(
     private val api: EnsemblApiService = RetrofitClient.ensemblApi
 ) : GenRepository {
@@ -40,7 +36,7 @@ class GenRepositoryRemoto(
         }
     }
 
-    /** Ensembl espera la especie en minúsculas y con guion bajo: "Homo sapiens" -> "homo_sapiens". */
+    /** Ensembl espera la especie en minúsculas y con guion bajo: "Homo sapiens" pasa a "homo_sapiens". */
     private fun normalizarEspecie(texto: String): String =
         texto.trim().lowercase().replace(" ", "_")
 

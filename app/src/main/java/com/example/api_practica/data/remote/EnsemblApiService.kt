@@ -6,17 +6,13 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/**
- * Endpoints de la API Ensembl. Retrofit genera la implementación y Gson
- * convierte el JSON directamente en el modelo [Gen].
- * SOLID (I): solo tiene los endpoints de Ensembl.
- */
+// Endpoints de la API Ensembl. Retrofit genera la implementación y Gson convierte el JSON directamente en el modelo [Gen].
+
 interface EnsemblApiService {
 
-    /**
-     * Busca un gen por su símbolo (por ejemplo, BRCA2) dentro de una especie (homo_sapiens).
-     * `formato` debe ser "application/json"; si no, Ensembl no responde en JSON.
-     */
+    //* Busca un gen por su símbolo (por ejemplo, BRCA2) dentro de una especie (homo_sapiens).
+    // `formato` debe ser "application/json"; si no, Ensembl no responde en JSON.
+
     @GET("lookup/symbol/{especie}/{simbolo}")
     suspend fun obtenerGen(
         @Path("especie") especie: String,
@@ -24,12 +20,9 @@ interface EnsemblApiService {
         @Query("content-type") formato: String
     ): Gen
 
-    /**
-     * Secuencias de un gen por su ID de Ensembl (ENSG...).
-     * `tipo` = "cds": solo la parte que codifica la proteína (sin intrones ni UTR).
-     * Un gen tiene varios transcritos, por eso `multiplesSecuencias` debe ser 1;
-     * si no, Ensembl responde con error.
-     */
+    //Secuencias de un gen por su ID de Ensembl (ENSG...).
+    // `tipo` = "cds": solo la parte que codifica la proteína (sin intrones ni UTR).
+    // Un gen tiene varios transcritos, por eso `multiplesSecuencias` debe ser 1;si no, Ensembl responde con error.
     @GET("sequence/id/{id}")
     suspend fun obtenerSecuencias(
         @Path("id") id: String,
