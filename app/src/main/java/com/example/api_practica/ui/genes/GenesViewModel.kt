@@ -1,17 +1,22 @@
 package com.example.api_practica.ui.genes
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.api_practica.data.FavoritosGenRepository
 import com.example.api_practica.data.GenRepository
 import com.example.api_practica.data.GenRepositoryRemoto
+import com.example.api_practica.data.local.AppDatabase
 import com.example.api_practica.model.Gen
 import com.example.api_practica.model.Secuencia
 import com.example.api_practica.util.Resultado
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 
 
 data class GenesUiState(
@@ -20,18 +25,28 @@ data class GenesUiState(
     val error: String? = null,
     val secuencia: Secuencia? = null,
     val cargandoSecuencia: Boolean = false,
-    val errorSecuencia: String? = null
+    val errorSecuencia: String? = null,
+    val esFavorito: Boolean = false
 )
 
 // Guarda el estado de la pantalla de genes y sobrevive a la rotación.
 // Recibe los eventos de la vista (buscar, ver secuencia) y decide qué hacer.
 
-class GenesViewModel(
+class GenesViewModel(application: Application) : AndroidViewModel(application) {
+
     private val repositorio: GenRepository = GenRepositoryRemoto()
-) : ViewModel() {
+    private val favoritos = FavoritosGenRepository(
+        AppDatabase.obtener(application).favoritoGen()
+    )
 
     private val _uiState = MutableStateFlow(GenesUiState())
-    val uiState: StateFlow<GenesUiState> = _uiState.asStateFlow()
+
+    /** Une el estado de la búsqueda con los ids favoritos de Room. */
+    val uiState: StateFlow<GenesUiState> =
+        combine(_uiState, favoritos.observarIds()) { estado, ids ->
+            val id = estado.gen?.id
+            estado.copy(esFavorito = id != null && id in ids)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GenesUiState())
 
     /** Evento de la vista: el usuario tocó "Buscar gen". Si no escribe especie, se busca en humano. */
     fun buscar(especie: String, simbolo: String) {
@@ -69,6 +84,15 @@ class GenesViewModel(
                     it.copy(errorSecuencia = resultado.mensaje, cargandoSecuencia = false)
                 }
             }
+        }
+    }
+
+    /** Evento de la vista: el usuario tocó el corazón. */
+    fun alternarFavorito() {
+        val gen = _uiState.value.gen ?: return
+        val id = gen.id ?: return
+        viewModelScope.launch {
+            if (uiState.value.esFavorito) favoritos.quitar(id) else favoritos.agregar(gen)
         }
     }
 

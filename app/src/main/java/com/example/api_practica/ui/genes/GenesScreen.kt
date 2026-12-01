@@ -55,8 +55,12 @@ import com.example.api_practica.ui.theme.FondoEnsembl
 import com.example.api_practica.ui.theme.FondoLavanda
 import com.example.api_practica.ui.theme.TextoSecundario
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import com.example.api_practica.model.Secuencia
 
 // Pantalla de genes (capa Vista). Solo dibuja el uiState y avisa los eventos al ViewModel.
@@ -128,7 +132,11 @@ fun GenesScreen(
                 Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                FichaGen(gen)
+                FichaGen(
+                    gen = gen,
+                    esFavorito = estado.esFavorito,
+                    onFavoritoClick = { viewModel.alternarFavorito() }
+                )
                 SeccionSecuencia(
                     gen = gen,
                     estado = estado,
@@ -147,7 +155,9 @@ fun GenesScreen(
 
 //Ficha del gen: símbolo, tipo, identificador, descripción y 6 datos de ubicación.
 @Composable
-private fun FichaGen(gen: Gen) {
+private fun FichaGen(gen: Gen,
+                     esFavorito: Boolean,
+                     onFavoritoClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -158,7 +168,8 @@ private fun FichaGen(gen: Gen) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(gen.simboloTexto(), style = MaterialTheme.typography.headlineLarge)
                     Surface(shape = RoundedCornerShape(50), color = FondoEnsembl) {
@@ -168,6 +179,14 @@ private fun FichaGen(gen: Gen) {
                             color = AcentoEnsembl,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    IconButton(onClick = onFavoritoClick) {
+                        Icon(
+                            imageVector = if (esFavorito) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = if (esFavorito) "Quitar de favoritos" else "Agregar a favoritos",
+                            tint = Color(0xFFE53935)
                         )
                     }
                 }
