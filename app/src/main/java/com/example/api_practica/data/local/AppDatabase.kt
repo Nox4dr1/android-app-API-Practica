@@ -11,6 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun favoritoGen(): FavoritoGenDao
+    abstract fun especieCacheDao(): EspecieCacheDao
 
     abstract fun ensemblCacheDao(): EnsemblCacheDao
 
@@ -25,9 +26,9 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        fun obtener(context: Context): AppDatabase =
-            instancia ?: synchronized(this) {
-                instancia ?: Room.databaseBuilder(
+        fun obtener(context: Context): AppDatabase {
+            return INSTANCE ?: synchronized(this) {
+                val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "biologia.db"
