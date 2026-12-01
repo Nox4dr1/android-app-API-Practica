@@ -48,6 +48,16 @@ class GenesViewModel(application: Application) : AndroidViewModel(application) {
             estado.copy(esFavorito = id != null && id in ids)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GenesUiState())
 
+    // Genes favoritos, del más reciente al más antiguo. */
+    val favoritosLista: StateFlow<List<Gen>> =
+        favoritos.observarFavoritos()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // Evento de la vista: el usuario tocó un favorito. Se muestra desde Room, sin llamar a la API. */
+    fun mostrarFavorito(gen: Gen) {
+        _uiState.update { it.copy(gen = gen, error = null, secuencia = null, errorSecuencia = null) }
+    }
+
     /** Evento de la vista: el usuario tocó "Buscar gen". Si no escribe especie, se busca en humano. */
     fun buscar(especie: String, simbolo: String) {
         if (simbolo.isBlank()) {

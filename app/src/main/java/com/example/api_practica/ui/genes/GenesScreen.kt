@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clip
 import com.example.api_practica.ui.components.DialogoAyuda
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.AssistChip
 import com.example.api_practica.model.Secuencia
 
 // Pantalla de genes (capa Vista). Solo dibuja el uiState y avisa los eventos al ViewModel.
@@ -71,6 +73,7 @@ fun GenesScreen(
     viewModel: GenesViewModel = viewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
+    val listaFavoritos by viewModel.favoritosLista.collectAsState()
     var especie by rememberSaveable { mutableStateOf("") }
     var simbolo by rememberSaveable { mutableStateOf("") }
     val error = estado.error
@@ -118,6 +121,24 @@ fun GenesScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = AcentoEnsembl),
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) { Text("Buscar gen") }
+            if (listaFavoritos.isNotEmpty()) {
+                Text("Mis favoritos", style = MaterialTheme.typography.labelLarge, color = TextoSecundario)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listaFavoritos.forEach { favorito ->
+                        AssistChip(
+                            onClick = { viewModel.mostrarFavorito(favorito) },
+                            label = { Text(favorito.simboloTexto()) },
+                            leadingIcon = {
+                                Icon(Icons.Filled.Favorite, contentDescription = null,
+                                    tint = Color(0xFFE53935), modifier = Modifier.size(16.dp))
+                            }
+                        )
+                    }
+                }
+            }
         }
         when {
             estado.cargando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
