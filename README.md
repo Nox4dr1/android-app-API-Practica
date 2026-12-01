@@ -82,6 +82,18 @@ El proyecto aplica los principios SOLID a lo largo de su diseño y desarrollo:
 
 ---
 
+## Persistencia y Caché local (Room)
+
+La aplicación implementa persistencia local mediante **Room**, permitiendo:
+- **Favoritos:** Guardar genes favoritos persistentes que sobreviven al cierre de la aplicación.
+- **Caché (Cache-first):** Almacenar en caché las consultas de APIs (Ensembl, GBIF) para poder operar sin conexión a internet.
+
+Para más detalles técnicos, consulta la documentación completa en [docs/persistencia.md](docs/persistencia.md) y [docs/guia-cache.md](docs/guia-cache.md).
+
+--- |
+
+---
+
 ## Cómo ejecutar
 
 1. Clonar el repositorio:
