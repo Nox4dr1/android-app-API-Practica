@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [FavoritoGenEntity::class, GenCacheEntity::class, SecuenciaCacheEntity::class], version = 2, exportSchema = false)
+@Database(entities = [FavoritoGenEntity::class, GenCacheEntity::class, SecuenciaCacheEntity::class, EspecieCacheEntity::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun favoritoGen(): FavoritoGenDao
@@ -18,6 +18,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         @Volatile
         private var instancia: AppDatabase? = null
+
         /** v1 -> v2: agrega las tablas de caché de Ensembl sin borrar los favoritos guardados. */
         private val MIGRACION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -26,16 +27,23 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        fun obtener(context: Context): AppDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
+        /** v2 -> v3: agrega la tabla de caché de GBIF. */
+        private val MIGRACION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `especies_cache` (`consulta` TEXT NOT NULL, `id` INTEGER NOT NULL, `orden` INTEGER NOT NULL, `nombreCientifico` TEXT, `rango` TEXT, `reino` TEXT, `clase` TEXT, `familia` TEXT, PRIMARY KEY(`consulta`, `id`))")
+            }
+        }
+
+        fun obtener(context: Context): AppDatabase =
+            instancia ?: synchronized(this) {
+                instancia ?: Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "biologia.db"
                 )
-                    .addMigrations(MIGRACION_1_2)
+                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
                     .build()
-                    .also { instancia = it }            }
-
+                    .also { instancia = it }
+            }
     }
 }
