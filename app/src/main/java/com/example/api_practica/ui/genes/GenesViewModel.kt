@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.api_practica.data.FavoritosGenRepository
 import com.example.api_practica.data.GenRepository
+import com.example.api_practica.data.GenRepositoryConCache
 import com.example.api_practica.data.GenRepositoryRemoto
 import com.example.api_practica.data.local.AppDatabase
 import com.example.api_practica.model.Gen
@@ -34,7 +35,9 @@ data class GenesUiState(
 
 class GenesViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repositorio: GenRepository = GenRepositoryRemoto()
+    private val repositorio: GenRepository = GenRepositoryConCache(
+        AppDatabase.obtener(application).ensemblCacheDao()
+    )
     private val favoritos = FavoritosGenRepository(
         AppDatabase.obtener(application).favoritoGen()
     )
