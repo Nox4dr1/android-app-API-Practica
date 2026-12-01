@@ -59,10 +59,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import com.example.api_practica.model.Secuencia
 
-/**
- * Pantalla de genes (capa Vista). Solo dibuja el uiState y avisa los eventos al ViewModel.
- * No sabe nada de Retrofit ni de cómo se obtienen los datos.
- */
+// Pantalla de genes (capa Vista). Solo dibuja el uiState y avisa los eventos al ViewModel.
+
 @Composable
 fun GenesScreen(
     onVolver: () -> Unit,
@@ -147,7 +145,7 @@ fun GenesScreen(
     }
 }
 
-/** Ficha del gen: símbolo, tipo, identificador, descripción y 6 datos de ubicación. */
+//Ficha del gen: símbolo, tipo, identificador, descripción y 6 datos de ubicación.
 @Composable
 private fun FichaGen(gen: Gen) {
     Card(
@@ -196,10 +194,7 @@ private fun FichaGen(gen: Gen) {
         }
     }
 }
-/**
- * Un recuadro con una etiqueta pequeña y su valor.
- * Si tiene `ayuda`, muestra un ⓘ y al tocarlo abre una ventana con la explicación.
- */
+
 @Composable
 private fun DatoGen(
     etiqueta: String,
@@ -251,10 +246,7 @@ private fun DatoGen(
 }
 
 
-/**
- * Debajo de la ficha: el botón para pedir la secuencia, el indicador de carga,
- * o la tarjeta con la secuencia si ya llegó.
- */
+
 @Composable
 private fun SeccionSecuencia(gen: Gen, estado: GenesUiState, onVerSecuencia: () -> Unit) {
     val secuencia = estado.secuencia
@@ -282,7 +274,7 @@ private fun SeccionSecuencia(gen: Gen, estado: GenesUiState, onVerSecuencia: () 
     }
 }
 
-/** Tarjeta con 4 datos de la secuencia y sus bases en bloques de 10. */
+// Tarjeta con 4 datos de la secuencia y sus bases en bloques de 10.
 @Composable
 private fun TarjetaSecuencia(secuencia: Secuencia) {
     var mostrarCompleta by rememberSaveable { mutableStateOf(false) }
@@ -338,9 +330,9 @@ private fun TarjetaSecuencia(secuencia: Secuencia) {
     }
 }
 
-/** Cuántas bases se muestran antes de tocar "Ver completa". */
+//Cuántas bases se muestran antes de tocar "Ver completa".
 private const val BASES_VISTA_PREVIA = 300
-/** Color de los textos de ejemplo dentro de los campos: el gris del tema, semitransparente. */
+// Color de los textos de ejemplo dentro de los campos: el gris del tema, semitransparente.
 private val EJEMPLO_TRANSPARENTE = TextoSecundario.copy(alpha = 0.55f)
 
 @Preview(showBackground = true)

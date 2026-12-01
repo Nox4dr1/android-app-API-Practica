@@ -4,15 +4,8 @@ import com.google.gson.annotations.SerializedName
 
 private const val SIN_DATO = "Sin dato"
 
-/**
- * Un gen según Ensembl (capa Modelo).
- * GET https://rest.ensembl.org/lookup/symbol/homo_sapiens/BRCA2?content-type=application/json
- * Ensembl devuelve UN solo objeto (no una lista), por eso no hay clase "Respuesta".
- * Todos los campos llevan `?` porque Gson no pasa por el constructor
- * y la API puede no mandar alguno.
- * Encapsulamiento: la forma de mostrar cada dato está aquí, no en la pantalla.
- * SOLID (S): solo representa un gen y cómo se describen sus datos.
- */
+// Ensembl devuelve UN solo objeto (no una lista), por eso no hay clase "Respuesta".
+
 data class Gen(
     @SerializedName("id") val id: String?,
     @SerializedName("display_name") val simbolo: String?,
@@ -38,7 +31,7 @@ data class Gen(
     fun especieTexto(): String =
         especie?.replace("_", " ")?.replaceFirstChar { it.uppercase() } ?: SIN_DATO
 
-    /** El tipo de gen en español. */
+    // El tipo de gen en español.
     fun tipoTexto(): String = when (tipoBiologico) {
         "protein_coding" -> "Codificante de proteína"
         "lncRNA" -> "ARN largo no codificante"

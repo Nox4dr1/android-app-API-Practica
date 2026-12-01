@@ -13,12 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * Todo lo que la pantalla de genes necesita para dibujarse.
- * `gen` es null mientras no se haya buscado nada o si hubo error.
- * La secuencia tiene su propio "cargando" y su propio error, para que
- * si falla la secuencia la ficha del gen siga visible.
- */
+
 data class GenesUiState(
     val gen: Gen? = null,
     val cargando: Boolean = false,
@@ -28,12 +23,9 @@ data class GenesUiState(
     val errorSecuencia: String? = null
 )
 
-/**
- * Guarda el estado de la pantalla de genes y sobrevive a la rotación.
- * Recibe los eventos de la vista (buscar, ver secuencia) y decide qué hacer.
- * Encapsulamiento: el estado mutable es privado; hacia afuera solo se expone de lectura.
- * SOLID (D): depende de la interfaz [GenRepository], no de Retrofit.
- */
+// Guarda el estado de la pantalla de genes y sobrevive a la rotación.
+// Recibe los eventos de la vista (buscar, ver secuencia) y decide qué hacer.
+
 class GenesViewModel(
     private val repositorio: GenRepository = GenRepositoryRemoto()
 ) : ViewModel() {
