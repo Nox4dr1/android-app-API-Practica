@@ -1,5 +1,8 @@
 package com.example.api_practica.data
 
+import com.example.api_practica.data.local.ArticuloCacheDao
+import com.example.api_practica.data.local.aArticulo
+import com.example.api_practica.data.local.aEntidadCache
 import com.example.api_practica.data.remote.CrossrefApiService
 import com.example.api_practica.data.remote.RetrofitClient
 import com.example.api_practica.model.Articulo
@@ -37,5 +40,34 @@ class CrossrefRepositoryRemoto(
 
     private companion object {
         const val FILAS_POR_DEFECTO = 20
+    }
+}
+
+class CrossrefRepositoryConCache(
+    private val dao: ArticuloCacheDao,
+    private val remoto: CrossrefRepository = CrossrefRepositoryRemoto()
+) : CrossrefRepository {
+
+    override suspend fun buscarArticulos(consulta: String): Resultado<List<Articulo>> {
+        val consultaLimpia = consulta.trim()
+        if (consultaLimpia.isEmpty()) {
+            return Resultado.Error("Escribe un término o tema para buscar artículos.")
+        }
+
+        val clave = consultaLimpia.lowercase()
+        val guardados = dao.buscar(clave)
+        if (guardados.isNotEmpty()) {
+            return Resultado.Exito(guardados.map { it.aArticulo() })
+        }
+
+        val resultado = remoto.buscarArticulos(consulta)
+        if (resultado is Resultado.Exito) {
+            dao.insertarTodos(
+                resultado.datos.mapIndexedNotNull { indice, articulo ->
+                    articulo.aEntidadCache(clave, indice)
+                }
+            )
+        }
+        return resultado
     }
 }

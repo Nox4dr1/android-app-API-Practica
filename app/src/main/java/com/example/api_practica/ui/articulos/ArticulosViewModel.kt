@@ -1,9 +1,11 @@
 package com.example.api_practica.ui.articulos
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.api_practica.data.CrossrefRepository
-import com.example.api_practica.data.CrossrefRepositoryRemoto
+import com.example.api_practica.data.CrossrefRepositoryConCache
+import com.example.api_practica.data.local.AppDatabase
 import com.example.api_practica.model.Articulo
 import com.example.api_practica.util.Resultado
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,9 +31,11 @@ data class ArticulosUiState(
  * Encapsulamiento: el estado mutable es privado; hacia afuera solo se expone de lectura.
  * SOLID (D): depende de la interfaz [CrossrefRepository], no de Retrofit.
  */
-class ArticulosViewModel(
-    private val repositorio: CrossrefRepository = CrossrefRepositoryRemoto()
-) : ViewModel() {
+class ArticulosViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repositorio: CrossrefRepository = CrossrefRepositoryConCache(
+        AppDatabase.obtener(application).articuloCacheDao()
+    )
 
     private val _uiState = MutableStateFlow(ArticulosUiState())
     val uiState: StateFlow<ArticulosUiState> = _uiState.asStateFlow()

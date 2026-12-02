@@ -7,13 +7,23 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [FavoritoGenEntity::class, GenCacheEntity::class, SecuenciaCacheEntity::class, EspecieCacheEntity::class], version = 3, exportSchema = false)
+@Database(
+    entities = [
+        FavoritoGenEntity::class,
+        GenCacheEntity::class,
+        SecuenciaCacheEntity::class,
+        EspecieCacheEntity::class,
+        ArticuloCacheEntity::class
+    ],
+    version = 4,
+    exportSchema = false
+)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun favoritoGen(): FavoritoGenDao
     abstract fun especieCacheDao(): EspecieCacheDao
-
     abstract fun ensemblCacheDao(): EnsemblCacheDao
+    abstract fun articuloCacheDao(): ArticuloCacheDao
 
     companion object {
         @Volatile
@@ -33,6 +43,11 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `especies_cache` (`consulta` TEXT NOT NULL, `id` INTEGER NOT NULL, `orden` INTEGER NOT NULL, `nombreCientifico` TEXT, `rango` TEXT, `reino` TEXT, `clase` TEXT, `familia` TEXT, PRIMARY KEY(`consulta`, `id`))")
             }
         }
+        private val MIGRACION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `articulos_cache` (`consulta` TEXT NOT NULL, `doi` TEXT NOT NULL, `orden` INTEGER NOT NULL, `titulo` TEXT, `editorial` TEXT, `tipo` TEXT, `revista` TEXT, `autores` TEXT, PRIMARY KEY(`consulta`, `doi`))")
+            }
+        }
 
         fun obtener(context: Context): AppDatabase =
             instancia ?: synchronized(this) {
@@ -41,7 +56,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "biologia.db"
                 )
-                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
+                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4)
                     .build()
                     .also { instancia = it }
             }
