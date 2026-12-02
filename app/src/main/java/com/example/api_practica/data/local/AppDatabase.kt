@@ -7,13 +7,23 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [FavoritoGenEntity::class, GenCacheEntity::class, SecuenciaCacheEntity::class, EspecieCacheEntity::class], version = 3, exportSchema = false)
+@Database(
+    entities = [
+        FavoritoGenEntity::class,
+        GenCacheEntity::class,
+        SecuenciaCacheEntity::class,
+        EspecieCacheEntity::class,
+        ArticuloCacheEntity::class
+    ],
+    version = 3,
+    exportSchema = false
+)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun favoritoGen(): FavoritoGenDao
     abstract fun especieCacheDao(): EspecieCacheDao
-
     abstract fun ensemblCacheDao(): EnsemblCacheDao
+    abstract fun articuloCacheDao(): ArticuloCacheDao
 
     companion object {
         @Volatile
