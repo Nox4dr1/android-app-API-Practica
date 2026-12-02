@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         EspecieCacheEntity::class,
         ArticuloCacheEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -43,6 +43,11 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `especies_cache` (`consulta` TEXT NOT NULL, `id` INTEGER NOT NULL, `orden` INTEGER NOT NULL, `nombreCientifico` TEXT, `rango` TEXT, `reino` TEXT, `clase` TEXT, `familia` TEXT, PRIMARY KEY(`consulta`, `id`))")
             }
         }
+        private val MIGRACION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `articulos_cache` (`consulta` TEXT NOT NULL, `doi` TEXT NOT NULL, `orden` INTEGER NOT NULL, `titulo` TEXT, `editorial` TEXT, `tipo` TEXT, `revista` TEXT, `autores` TEXT, PRIMARY KEY(`consulta`, `doi`))")
+            }
+        }
 
         fun obtener(context: Context): AppDatabase =
             instancia ?: synchronized(this) {
@@ -51,7 +56,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "biologia.db"
                 )
-                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3)
+                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4)
                     .build()
                     .also { instancia = it }
             }
