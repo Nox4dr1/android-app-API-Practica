@@ -1,9 +1,7 @@
 package com.example.api_practica.ui.taxones
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.api_practica.data.TaxonRepository
-import com.example.api_practica.data.TaxonRepositoryRemoto
 import com.example.api_practica.model.Taxon
 import com.example.api_practica.util.Resultado
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +9,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.example.api_practica.data.local.AppDatabase
+import com.example.api_practica.data.TaxonRepositoryConCache
 
 data class TaxonUiState(
     val consulta: String = "",
@@ -20,9 +22,13 @@ data class TaxonUiState(
 )
 
 class TaxonViewModel(
+    application: Application
+) : AndroidViewModel(application) {
+
     private val repositorio: TaxonRepository =
-        TaxonRepositoryRemoto()
-) : ViewModel() {
+        TaxonRepositoryConCache(
+            AppDatabase.obtener(application).taxonCacheDao()
+        )
 
     private val _estado = MutableStateFlow(TaxonUiState())
 

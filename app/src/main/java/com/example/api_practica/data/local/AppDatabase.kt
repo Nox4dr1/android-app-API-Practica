@@ -13,7 +13,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         GenCacheEntity::class,
         SecuenciaCacheEntity::class,
         EspecieCacheEntity::class,
-        ArticuloCacheEntity::class
+        ArticuloCacheEntity::class,
+        TaxonCacheEntity::class
+
     ],
     version = 4,
     exportSchema = false
@@ -24,6 +26,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun especieCacheDao(): EspecieCacheDao
     abstract fun ensemblCacheDao(): EnsemblCacheDao
     abstract fun articuloCacheDao(): ArticuloCacheDao
+
+    abstract fun taxonCacheDao(): TaxonCacheDao
 
     companion object {
         @Volatile
